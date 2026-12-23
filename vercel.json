@@ -1,0 +1,1 @@
+{"framework":"nextjs","installCommand":"python3 -m zipfile -e trend-video-app.zip . && npm install --no-audit --no-fund","buildCommand":"npm run build"}
