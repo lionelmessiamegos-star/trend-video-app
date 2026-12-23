@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f8faf9;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f3;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --accent-soft: #ccfbf1;
+  --amber-soft: #fef3c7;
+  --amber-text: #92400e;
+}
+
+.dark {
+  --bg: #0b1116;
+  --surface: #131c24;
+  --surface-muted: #1b2732;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #253443;
+  --accent: #14b8a6;
+  --accent-strong: #2dd4bf;
+  --accent-soft: #134e4a;
+  --amber-soft: #451a03;
+  --amber-text: #fcd34d;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.card-muted {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+}

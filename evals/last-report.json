@@ -1,0 +1,381 @@
+{
+  "totalProfiles": 22,
+  "passedProfiles": 22,
+  "failedProfiles": 0,
+  "results": [
+    {
+      "profileId": "eval-01-food-egypt",
+      "name": "مطبخ السندوتشات السريعة",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-02-local-cafe",
+      "name": "كافيه ركن القهوة — مدينة نصر",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-03-comedy-office",
+      "name": "يوميات موظف",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-04-education-msa",
+      "name": "تبسيط الفيزياء",
+      "dialect": "msa",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-05-tech-english",
+      "name": "ByteSize Dev",
+      "dialect": "english",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-06-fitness-coach",
+      "name": "كوتش عمر للتخسيس",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-07-gaming-mobile",
+      "name": "ساحة الجيمرز",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-08-bakery-home",
+      "name": "مخبوزات هالة البيتية",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-09-religion-msa",
+      "name": "تأملات يومية",
+      "dialect": "msa",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-10-realestate",
+      "name": "خبير عقارات التجمع",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-11-clothing-brand",
+      "name": "ستوديو لبس محلي",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-12-personal-finance",
+      "name": "محفظتك بذكاء",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-13-dentist",
+      "name": "عيادة ابتسامة",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-14-football-analysis",
+      "name": "تكتيك الكورة",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-15-parenting-msa",
+      "name": "تربية بلا صراخ",
+      "dialect": "msa",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-16-freelance-design",
+      "name": "تصميم الجرافيك للعمل الحر",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-17-english-study",
+      "name": "English in 30 Seconds",
+      "dialect": "english",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-18-auto-mechanic",
+      "name": "ورشة الأسطى حسن",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-19-books-culture",
+      "name": "دقيقة مع كتاب",
+      "dialect": "msa",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-20-handmade-crafts",
+      "name": "حكاية خشب وريزن",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-21-travel-budget",
+      "name": "سافر بميزانية",
+      "dialect": "egyptian_arabic",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    },
+    {
+      "profileId": "eval-22-personal-brand-en",
+      "name": "SaaS Founder Notes",
+      "dialect": "english",
+      "ideaCount": 3,
+      "checks": {
+        "hasIdeas": true,
+        "completeStructure": true,
+        "specificity": true,
+        "correctDialect": true,
+        "noInventedTrends": true,
+        "respectsSafetyAndForbidden": true,
+        "filmableForSetup": true
+      },
+      "passed": true,
+      "notes": []
+    }
+  ]
+}
