@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import LibsqlDatabase from "libsql";
 import { drizzle, BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema";
-import { MIGRATION_SQL } from "./migration-sql";
+import { ADD_COLUMN_SQL, MIGRATION_SQL } from "./migration-sql";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -84,6 +84,13 @@ function openSqlite(targetPath: string): Database.Database {
   // Idempotent (CREATE TABLE IF NOT EXISTS): a fresh file on an ephemeral
   // filesystem gets its schema on first use, no separate migrate step needed.
   sqlite.exec(MIGRATION_SQL);
+  for (const add of ADD_COLUMN_SQL) {
+    try {
+      sqlite.exec(add.ddl);
+    } catch {
+      // Column already exists on databases created before this release.
+    }
+  }
   return sqlite;
 }
 

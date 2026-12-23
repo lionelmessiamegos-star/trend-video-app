@@ -9,6 +9,7 @@ import {
   Clapperboard,
   ExternalLink,
   Mic,
+  Music,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
@@ -49,6 +50,7 @@ export interface FullIdeaRecord {
   onScreenTextJson: string;
   cameraAndEditing: string;
   soundGuidance: string;
+  audioPlanJson?: string | null;
   endingAndCta: string;
   platformAdaptationsJson: string;
   whyItMayWork: string;
@@ -78,6 +80,7 @@ export function IdeaDetailView({
   const onScreenText: string[] = JSON.parse(idea.onScreenTextJson || "[]");
   const adaptations: PlatformAdaptation[] = JSON.parse(idea.platformAdaptationsJson || "[]");
   const rubric = JSON.parse(idea.rubricJson || "{}");
+  const audioPlan = idea.audioPlanJson ? JSON.parse(idea.audioPlanJson) : null;
 
   const [selectedPlatform, setSelectedPlatform] = useState(
     adaptations[0]?.platform ?? "tiktok"
@@ -295,6 +298,43 @@ export function IdeaDetailView({
           </div>
         </section>
       </div>
+
+      {/* الصوت: الكلام ونبرة الإلقاء والموسيقى والمؤثرات بالثانية */}
+      <section className="card p-5 space-y-3">
+        <h2 className="font-bold text-base flex items-center gap-2">
+          <Music className="w-4 h-4 text-[var(--accent)]" />
+          <span>الصوت</span>
+        </h2>
+        {audioPlan ? (
+          <div className="space-y-2 text-sm">
+            <p><strong>هتقول إيه:</strong> <BidiText>{audioPlan.whatToSay}</BidiText></p>
+            <p><strong>نبرة الإلقاء:</strong> <BidiText>{audioPlan.deliveryTone}</BidiText></p>
+            <p><strong>الإيقاع والوقفات:</strong> <BidiText>{audioPlan.paceAndPauses}</BidiText></p>
+            <p>
+              <strong>الموسيقى:</strong> <BidiText>{audioPlan.music}</BidiText>
+              {typeof audioPlan.musicStartsAtSecond === "number" && (
+                <> (تبدأ من الثانية {audioPlan.musicStartsAtSecond})</>
+              )}
+            </p>
+            {Array.isArray(audioPlan.soundEffects) && audioPlan.soundEffects.length > 0 && (
+              <div>
+                <strong>المؤثرات بالثانية:</strong>
+                <ul className="mt-1 space-y-1">
+                  {audioPlan.soundEffects.map((e: { atSecond: number; description: string }, i: number) => (
+                    <li key={i} className="card-muted p-2">
+                      <span className="font-bold" dir="ltr">{e.atSecond}s</span>{" "}
+                      <BidiText>{e.description}</BidiText>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p><strong>التزامن:</strong> <BidiText>{audioPlan.syncNotes}</BidiText></p>
+          </div>
+        ) : (
+          <p className="text-sm"><BidiText>{idea.soundGuidance}</BidiText></p>
+        )}
+      </section>
 
       {/* Platform Adaptations */}
       {adaptations.length > 0 && (

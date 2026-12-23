@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Lightbulb, Link2, RefreshCw, Sparkles } from "lucide-react";
+import { CalendarDays, Clapperboard, Lightbulb, Link2, Music, RefreshCw, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { IdeaCard, IdeaRow } from "@/components/IdeaCard";
 import { useSessionData } from "@/lib/use-session";
@@ -13,7 +13,7 @@ export default function StudioPage() {
   const router = useRouter();
   const { user, profiles, activeProfile, loading: sessionLoading, error: sessionError, reload: reloadSession } = useSessionData();
 
-  const [tab, setTab] = useState<"improve" | "pasted_link" | "content_week">("improve");
+  const [tab, setTab] = useState<"improve" | "pasted_link" | "content_week" | "analyze_video">("improve");
   const [ideaInput, setIdeaInput] = useState("");
   const [urlInput, setUrlInput] = useState("");
   const [running, setRunning] = useState(false);
@@ -157,8 +157,25 @@ export default function StudioPage() {
             <CalendarDays className="w-4 h-4" />
             <span>خطة أسبوع (7 أيام)</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("analyze_video")}
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border ${
+              tab === "analyze_video"
+                ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                : "border-[var(--border)] bg-[var(--surface)]"
+            }`}
+          >
+            <Clapperboard className="w-4 h-4" />
+            <span>حلّل فيديو</span>
+          </button>
         </div>
 
+        {tab === "analyze_video" ? (
+          <VideoAnalysisPanel profileId={activeProfile?.id} profileSnapshot={activeProfile} />
+        ) : (
+        <>
         {/* Input Form */}
         <form onSubmit={runMode} className="card p-5 space-y-4">
           {tab === "improve" && (
@@ -262,7 +279,163 @@ export default function StudioPage() {
             ))}
           </div>
         )}
+        </>
+        )}
       </div>
     </AppShell>
+  );
+}
+
+interface VideoAnalysisResult {
+  summary: string;
+  transcript: Array<{ startSec: number; endSec: number; text: string }>;
+  spokenHook: string;
+  deliveryTone: string;
+  speakingSpeed: string;
+  pauses: Array<{ atSec: number; durationSec: number; note: string }>;
+  music: { present: boolean; soundName: string; description: string; genreAndMood: string; startsAtSec: number; volumeVsVoice: string };
+  soundEffects: Array<{ atSecond: number; description: string }>;
+  syncWithCuts: string;
+  structureNotes: string;
+  reusablePattern: string;
+}
+
+function VideoAnalysisPanel({ profileId, profileSnapshot }: { profileId?: string; profileSnapshot?: unknown }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [phase, setPhase] = useState<string | null>(null);
+  const [pct, setPct] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<VideoAnalysisResult | null>(null);
+  const busy = phase !== null;
+
+  async function analyze(e: React.FormEvent) {
+    e.preventDefault();
+    if (!file || !profileId) return;
+    setError(null);
+    setResult(null);
+    setPct(0);
+    try {
+      setPhase("جاري تجهيز الرفع...");
+      const startRes = await fetch("/api/video-analyses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profileId,
+          profileSnapshot,
+          fileName: file.name,
+          mimeType: file.type || "video/mp4",
+          sizeBytes: file.size,
+        }),
+      });
+      const startJson = await startRes.json();
+      if (!startRes.ok) throw new Error(startJson.error || "تعذر بدء الرفع");
+      const chunkSize: number = startJson.chunkSize || 3 * 1024 * 1024;
+      // Chunked upload: each request stays under Vercel's body cap, and
+      // the Gemini key never reaches the browser.
+      for (let offset = 0; offset < file.size; offset += chunkSize) {
+        setPhase("جاري رفع الفيديو على دفعات...");
+        const res = await fetch(`/api/video-analyses/${startJson.id}/chunk?offset=${offset}`, {
+          method: "POST",
+          body: file.slice(offset, offset + chunkSize),
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "تعذر رفع جزء من الفيديو");
+        setPct(Math.round((json.uploadedBytes / file.size) * 100));
+      }
+      setPhase("Gemini بيشوف ويسمع الفيديو دلوقتي...");
+      const res = await fetch(`/api/video-analyses/${startJson.id}/analyze`, { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "تعذر تحليل الفيديو");
+      setResult(json.analysis);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
+    } finally {
+      setPhase(null);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <form onSubmit={analyze} className="card p-5 space-y-4">
+        <div>
+          <label className="block text-sm font-bold mb-1.5" htmlFor="studio-video-file">
+            ارفع فيديو (بالصوت) وهنسمعه ونشوفه:
+          </label>
+          <input
+            id="studio-video-file"
+            type="file"
+            required
+            accept="video/mp4,video/quicktime,video/webm,audio/*"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-sm"
+          />
+          <p className="text-xs text-[var(--text-muted)] mt-1.5">
+            الرفع بيتم على دفعات صغيرة، والتحليل بمفتاح Gemini بتاعك من الإعدادات، والملف بيتمسح من عند Gemini بعد التحليل.
+          </p>
+        </div>
+        <button
+          type="submit"
+          disabled={busy || !file}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-white font-bold text-sm disabled:opacity-60"
+        >
+          {busy && <RefreshCw className="w-4 h-4 animate-spin" />}
+          <span>{phase ?? "حلّل الفيديو صوت وصورة"}</span>
+        </button>
+        {busy && pct > 0 && pct < 100 && (
+          <div className="h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">
+            <div className="h-full bg-[var(--accent)] transition-all" style={{ width: `${pct}%` }} />
+          </div>
+        )}
+        {error && (
+          <div className="p-3.5 rounded-xl bg-red-500/10 text-red-700 dark:text-red-300 text-sm">{error}</div>
+        )}
+      </form>
+
+      {result && (
+        <section className="card p-5 space-y-3 text-sm">
+          <h2 className="font-bold text-base flex items-center gap-2">
+            <Music className="w-4 h-4 text-[var(--accent)]" />
+            <span>نتيجة تحليل الصوت</span>
+          </h2>
+          <p>{result.summary}</p>
+          {result.spokenHook && <p><strong>الخطاف المنطوق:</strong> «{result.spokenHook}»</p>}
+          <p><strong>نبرة الإلقاء:</strong> {result.deliveryTone} • <strong>السرعة:</strong> {result.speakingSpeed}</p>
+          <div>
+            <strong>الكلام بالتوقيت:</strong>
+            {result.transcript.length === 0 ? (
+              <p className="text-[var(--text-muted)]">مفيش كلام منطوق في الفيديو.</p>
+            ) : (
+              <ul className="mt-1 space-y-1">
+                {result.transcript.map((t, i) => (
+                  <li key={i} className="card-muted p-2">
+                    <span className="font-bold" dir="ltr">{t.startSec}-{t.endSec}s</span> {t.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p>
+            <strong>الموسيقى:</strong>{" "}
+            {result.music.present
+              ? `${result.music.soundName || result.music.description} (${result.music.genreAndMood}) من الثانية ${result.music.startsAtSec}، ${result.music.volumeVsVoice}`
+              : "مفيش موسيقى ملحوظة."}
+          </p>
+          {result.soundEffects.length > 0 && (
+            <p>
+              <strong>المؤثرات:</strong>{" "}
+              {result.soundEffects.map((e) => `${e.atSecond}ث: ${e.description}`).join(" • ")}
+            </p>
+          )}
+          {result.pauses.length > 0 && (
+            <p>
+              <strong>الوقفات:</strong>{" "}
+              {result.pauses.map((p) => `${p.atSec}ث (${p.durationSec}ث) ${p.note}`).join(" • ")}
+            </p>
+          )}
+          <p><strong>التزامن مع القطعات:</strong> {result.syncWithCuts}</p>
+          <p><strong>بنية قابلة لإعادة الاستخدام:</strong> {result.reusablePattern}</p>
+        </section>
+      )}
+    </div>
   );
 }

@@ -365,6 +365,18 @@ export function mockRefineIdeas(
       cameraAndEditing: `${cameraSetup} قص كل وقفة نفس (Jump cuts) كل 2-3 ثوانٍ وحافظ على إيقاع سريع.`,
       soundGuidance:
         "سجل صوتك في مكان هادئ بدون صدى؛ ولو هتضيف موسيقى خليها -22dB تحت صوتك.",
+      audioPlan: {
+        whatToSay: hook1,
+        deliveryTone: "نبرة طبيعية حماسية، ابدأ بقوة من غير صراخ",
+        paceAndPauses: "إيقاع سريع، وقفة نصف ثانية قبل كشف النتيجة",
+        music: "موسيقى خفيفة من مكتبة المنصة تحت الصوت (-22dB) أو بدون موسيقى",
+        musicStartsAtSecond: 0,
+        soundEffects: [
+          { atSecond: 0, description: "صوت تنبيه خفيف مع أول كلمة" },
+          { atSecond: 10, description: "مؤثر انتقال (whoosh) مع القطع للطريقة الصح" },
+        ],
+        syncNotes: "زامن المؤثرات مع القطعات البصرية كل 2-3 ثوانٍ",
+      },
       endingAndCta: cta,
       platformAdaptations: buildPlatformAdaptations(profile, rules, ideaTitle, profile.niche, cta),
       whyItMayWork: `الخطاف يمس مشكلة يومية حقيقية عند ${profile.targetAudience} ويقدم تطبيقاً واضحاً يناسب (${profile.timePerVideo || "وقتك"}) بدون تكلفة إضافية.`,

@@ -300,4 +300,29 @@ CREATE TABLE IF NOT EXISTS user_ai_settings (
   gemini_model TEXT,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS video_analyses (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  file_name TEXT NOT NULL,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  uploaded_bytes INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'uploading',
+  gemini_upload_url TEXT,
+  gemini_file_name TEXT,
+  gemini_file_uri TEXT,
+  analysis_json TEXT,
+  model_name TEXT,
+  error_message TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_video_analyses_user_profile ON video_analyses(user_id, profile_id, created_at DESC);
 `;
+
+/** Columns added after first release; applied idempotently on open. */
+export const ADD_COLUMN_SQL: Array<{ table: string; column: string; ddl: string }> = [
+  { table: "ideas", column: "audio_plan_json", ddl: "ALTER TABLE ideas ADD COLUMN audio_plan_json TEXT" },
+];

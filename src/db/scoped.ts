@@ -20,6 +20,7 @@ import {
   usageRecords,
   userAiSettings,
   users,
+  videoAnalyses,
 } from "./schema";
 import type { AuthContext } from "@/lib/auth";
 import {
@@ -617,6 +618,79 @@ export class ScopedRepository {
       .set(updateData)
       .where(and(eq(generationJobs.id, jobId), eq(generationJobs.userId, this.ctx.userId)))
       .run();
+  }
+
+  // ---- Video audio analyses (حلّل فيديو) ----
+  createVideoAnalysis(input: {
+    profileId: string;
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    profileSnapshot?: unknown;
+  }) {
+    this.ensureProfile(input.profileId, input.profileSnapshot);
+    const now = Date.now();
+    const id = crypto.randomUUID();
+    this.db
+      .insert(videoAnalyses)
+      .values({
+        id,
+        userId: this.ctx.userId,
+        profileId: input.profileId,
+        fileName: input.fileName.slice(0, 200),
+        mimeType: input.mimeType,
+        sizeBytes: input.sizeBytes,
+        uploadedBytes: 0,
+        status: "uploading",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+    return this.getVideoAnalysis(id);
+  }
+
+  getVideoAnalysis(id: string) {
+    const row = this.db
+      .select()
+      .from(videoAnalyses)
+      .where(and(eq(videoAnalyses.id, id), eq(videoAnalyses.userId, this.ctx.userId)))
+      .get();
+    if (!row) throw new AuthorizationError("تحليل الفيديو غير موجود", 404);
+    return row;
+  }
+
+  updateVideoAnalysis(
+    id: string,
+    patch: Partial<{
+      uploadedBytes: number;
+      status: "uploading" | "uploaded" | "analyzing" | "completed" | "failed";
+      geminiUploadUrl: string | null;
+      geminiFileName: string | null;
+      geminiFileUri: string | null;
+      analysisJson: string | null;
+      modelName: string | null;
+      errorMessage: string | null;
+    }>
+  ) {
+    this.getVideoAnalysis(id);
+    this.db
+      .update(videoAnalyses)
+      .set({ ...patch, updatedAt: Date.now() })
+      .where(and(eq(videoAnalyses.id, id), eq(videoAnalyses.userId, this.ctx.userId)))
+      .run();
+    return this.getVideoAnalysis(id);
+  }
+
+  listVideoAnalyses(profileId?: string, limit = 30) {
+    const conds = [eq(videoAnalyses.userId, this.ctx.userId)];
+    if (profileId) conds.push(eq(videoAnalyses.profileId, profileId));
+    return this.db
+      .select()
+      .from(videoAnalyses)
+      .where(and(...conds))
+      .orderBy(desc(videoAnalyses.createdAt))
+      .limit(limit)
+      .all();
   }
 
   // ---- User AI Settings (BYOK Gemini) ----

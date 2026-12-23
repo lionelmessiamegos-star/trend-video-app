@@ -203,6 +203,7 @@ export const ideas = sqliteTable("ideas", {
   onScreenTextJson: text("on_screen_text_json").notNull(),
   cameraAndEditing: text("camera_and_editing").notNull(),
   soundGuidance: text("sound_guidance").notNull(),
+  audioPlanJson: text("audio_plan_json"),
   endingAndCta: text("ending_and_cta").notNull(),
   platformAdaptationsJson: text("platform_adaptations_json").notNull(),
   whyItMayWork: text("why_it_may_work").notNull(),
@@ -362,5 +363,34 @@ export const userAiSettings = sqliteTable("user_ai_settings", {
   geminiApiKeyEnc: text("gemini_api_key_enc"),
   geminiKeyHint: text("gemini_key_hint"),
   geminiModel: text("gemini_model"),
+  updatedAt: integer("updated_at").notNull(),
+});
+
+export const videoAnalyses = sqliteTable("video_analyses", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  profileId: text("profile_id")
+    .notNull()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  fileName: text("file_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull().default(0),
+  uploadedBytes: integer("uploaded_bytes").notNull().default(0),
+  status: text("status", {
+    enum: ["uploading", "uploaded", "analyzing", "completed", "failed"],
+  })
+    .notNull()
+    .default("uploading"),
+  // Internal only: Gemini resumable-upload session URL + file handle.
+  // Never returned to the client; the API key never leaves the server.
+  geminiUploadUrl: text("gemini_upload_url"),
+  geminiFileName: text("gemini_file_name"),
+  geminiFileUri: text("gemini_file_uri"),
+  analysisJson: text("analysis_json"),
+  modelName: text("model_name"),
+  errorMessage: text("error_message"),
+  createdAt: integer("created_at").notNull(),
   updatedAt: integer("updated_at").notNull(),
 });

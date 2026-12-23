@@ -125,6 +125,80 @@ const trendCitationOrNull = z.preprocess((v) => {
   };
 }, TrendCitationSchema.nullable());
 
+const secondValue = clampedNumber(0, 3600, 0);
+
+export const AudioCueSchema = z.preprocess(
+  (v) => (typeof v === "string" ? { description: v } : asRecord(v)),
+  z.object({
+    atSecond: secondValue,
+    description: requiredText("مؤثر صوتي خفيف"),
+  })
+);
+
+/** Per-idea «الصوت» plan: what to say, delivery tone, music/SFX by second. */
+export const AudioPlanSchema = z.preprocess(
+  (v) => asRecord(v),
+  z.object({
+    whatToSay: requiredText("قول الخطاف بصوتك الطبيعي في أول ثانيتين", 5),
+    deliveryTone: requiredText("نبرة طبيعية حماسية بدون صراخ", 3),
+    paceAndPauses: requiredText("إيقاع سريع مع وقفة قصيرة قبل النتيجة", 3),
+    music: requiredText("موسيقى خفيفة تحت الصوت أو بدون موسيقى", 3),
+    musicStartsAtSecond: secondValue,
+    soundEffects: arrayOf(AudioCueSchema),
+    syncNotes: requiredText("زامن المؤثرات مع القطعات البصرية", 3),
+  })
+);
+export type AudioPlan = z.infer<typeof AudioPlanSchema>;
+
+export const TranscriptSegmentSchema = z.preprocess(
+  (v) => (typeof v === "string" ? { text: v } : asRecord(v)),
+  z.object({
+    startSec: secondValue,
+    endSec: secondValue,
+    text: text(),
+  })
+);
+
+/** Result of Gemini watching + listening to an uploaded video. */
+export const VideoAudioAnalysisSchema = z.preprocess(
+  (v) => asRecord(v),
+  z.object({
+    summary: requiredText("تحليل فيديو", 3),
+    durationSec: clampedNumber(0, 3600, 0),
+    transcript: arrayOf(TranscriptSegmentSchema),
+    spokenHook: text(),
+    deliveryTone: text(),
+    speakingSpeed: text(),
+    pauses: arrayOf(
+      z.preprocess(
+        (v) => asRecord(v),
+        z.object({
+          atSec: secondValue,
+          durationSec: clampedNumber(0, 60, 0),
+          note: text(),
+        })
+      )
+    ),
+    music: z.preprocess(
+      (v) => asRecord(v),
+      z.object({
+        present: boolValue,
+        /** Identified song/sound name only if actually recognizable, else "". */
+        soundName: text(),
+        description: text(),
+        genreAndMood: text(),
+        startsAtSec: secondValue,
+        volumeVsVoice: text(),
+      })
+    ),
+    soundEffects: arrayOf(AudioCueSchema),
+    syncWithCuts: text(),
+    structureNotes: text(),
+    reusablePattern: text(),
+  })
+);
+export type VideoAudioAnalysis = z.infer<typeof VideoAudioAnalysisSchema>;
+
 export const GeneratedIdeaSchema = z.preprocess(
   (v) => {
     const r = { ...asRecord(v) };
@@ -153,6 +227,7 @@ export const GeneratedIdeaSchema = z.preprocess(
     onScreenText: z.array(z.string().min(1)).min(1),
     cameraAndEditing: requiredText("تصوير عمودي ثابت ومونتاج سريع", 5),
     soundGuidance: requiredText("صوت واضح", 3),
+    audioPlan: AudioPlanSchema,
     endingAndCta: requiredText("قولنا رأيك في التعليقات", 3),
     platformAdaptations: z.array(PlatformAdaptationSchema).min(1),
     whyItMayWork: requiredText("لأنها واضحة وسريعة وقابلة للمشاركة", 5),

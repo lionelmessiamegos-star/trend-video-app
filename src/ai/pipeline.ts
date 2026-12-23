@@ -28,7 +28,7 @@ import { wrapUntrustedForPrompt } from "@/trends/safety";
 
 const CANDIDATES_SCHEMA_HINT = `{"candidates":[{"id":"candidate-1","title":"...","angle":"...","trendId":null,"hookPreview":"...","requiresEquipment":"...","fitReason":"..."}]}`;
 const CRITIQUES_SCHEMA_HINT = `{"critiques":[{"candidateId":"candidate-1","marketerPass":true,"scrollerPass":true,"rejectionReasons":[],"improvementHint":"...","overallScore":80}]}`;
-const FINAL_SCHEMA_HINT = `{"ideas":[{"title":"...","oneSentenceConcept":"...","targetViewer":"...","trendCitation":null,"hooks":["...","...","..."],"shotList":[{"secondRange":"0-2","shotType":"...","visualAction":"...","spokenLine":"...","onScreenText":"..."}],"spokenScript":"...","onScreenText":["..."],"cameraAndEditing":"...","soundGuidance":"...","endingAndCta":"...","platformAdaptations":[{"platform":"tiktok","platformNameAr":"تيك توك","title":null,"caption":"...","hashtags":["#..."],"coverText":"...","suggestedLength":"30 ثانية","soundGuidance":"...","postingNote":"...","warnings":[]}],"whyItMayWork":"...","whatCouldMakeItFail":"...","effortLevel":"low","urgencyWindow":"...","fallbackVersion":"...","rubric":{"hookStrength":8,"profileRelevance":8,"freshness":7,"originality":7,"shareability":7,"feasibility":9,"goalFit":8,"judgementNote":"..."}}],"honestNote":"..."}`;
+const FINAL_SCHEMA_HINT = `{"ideas":[{"title":"...","oneSentenceConcept":"...","targetViewer":"...","trendCitation":null,"hooks":["...","...","..."],"shotList":[{"secondRange":"0-2","shotType":"...","visualAction":"...","spokenLine":"...","onScreenText":"..."}],"spokenScript":"...","onScreenText":["..."],"cameraAndEditing":"...","soundGuidance":"...","audioPlan":{"whatToSay":"...","deliveryTone":"...","paceAndPauses":"...","music":"...","musicStartsAtSecond":0,"soundEffects":[{"atSecond":0,"description":"..."}],"syncNotes":"..."},"endingAndCta":"...","platformAdaptations":[{"platform":"tiktok","platformNameAr":"تيك توك","title":null,"caption":"...","hashtags":["#..."],"coverText":"...","suggestedLength":"30 ثانية","soundGuidance":"...","postingNote":"...","warnings":[]}],"whyItMayWork":"...","whatCouldMakeItFail":"...","effortLevel":"low","urgencyWindow":"...","fallbackVersion":"...","rubric":{"hookStrength":8,"profileRelevance":8,"freshness":7,"originality":7,"shareability":7,"feasibility":9,"goalFit":8,"judgementNote":"..."}}],"honestNote":"..."}`;
 
 export interface RunIdeaPipelineInput {
   repo: ScopedRepository;
@@ -225,6 +225,35 @@ export async function runIdeaPipeline(
       );
     }
   }
+
+  // Audio insights from videos the user actually analyzed (حلّل فيديو):
+  // tone/music/SFX patterns feed generation; treated as untrusted data.
+  const audioInsights = repo
+    .listVideoAnalyses(profileId, 5)
+    .filter((a) => a.status === "completed" && a.analysisJson)
+    .map((a) => {
+      try {
+        const an = JSON.parse(a.analysisJson!) as {
+          spokenHook?: string; deliveryTone?: string; speakingSpeed?: string;
+          music?: { present?: boolean; soundName?: string; description?: string };
+          soundEffects?: Array<{ atSecond: number; description: string }>;
+          syncWithCuts?: string; reusablePattern?: string;
+        };
+        return [
+          an.spokenHook ? `spokenHookPattern: ${an.spokenHook}` : "",
+          an.deliveryTone ? `tone: ${an.deliveryTone}` : "",
+          an.speakingSpeed ? `speed: ${an.speakingSpeed}` : "",
+          an.music?.present ? `music: ${an.music.soundName || an.music.description || ""}` : "music: none",
+          an.soundEffects?.length ? `sfx: ${an.soundEffects.map((e) => `${e.atSecond}s ${e.description}`).join("; ")}` : "",
+          an.syncWithCuts ? `sync: ${an.syncWithCuts}` : "",
+          an.reusablePattern ? `pattern: ${an.reusablePattern}` : "",
+        ].filter(Boolean).join(" | ");
+      } catch { return ""; }
+    })
+    .filter(Boolean);
+  const audioInsightsStr = audioInsights.length
+    ? wrapUntrustedForPrompt("audio_insights", audioInsights.join("\n"))
+    : "NONE (no analyzed videos yet — design the audio plan from the profile only, never invent a trending sound name)";
 
   let finalIdeasData: GeneratedIdea[] = [];
   let honestNote: string | null = null;
@@ -428,7 +457,7 @@ export async function runIdeaPipeline(
           provider,
           tier: "strong",
           systemPrompt,
-          userPrompt: `${modePrompt}\n\nReturn exactly ONE idea for this single candidate.\n\nProfile:\n${profileContextStr}\n\nApproved Algorithm Knowledge:\n${kbPromptStr}\n\nPlatform Rules:\n${rulesPromptStr}\n\nCandidate:\n${JSON.stringify(candidate)}\n\nVerified Trends:\n${trendsPromptStr}`,
+          userPrompt: `${modePrompt}\n\nReturn exactly ONE idea for this single candidate.\n\nProfile:\n${profileContextStr}\n\nApproved Algorithm Knowledge:\n${kbPromptStr}\n\nPlatform Rules:\n${rulesPromptStr}\n\nCandidate:\n${JSON.stringify(candidate)}\n\nVerified Trends:\n${trendsPromptStr}\n\nAudio Insights From Analyzed Videos (use for the audioPlan section: what to say, delivery tone, music/SFX by second; reuse structure, never copy wording):\n${audioInsightsStr}`,
           schema: FinalIdeasResponseSchema,
           schemaHint: FINAL_SCHEMA_HINT,
           userConfig: userGeminiConfig,
@@ -524,6 +553,7 @@ export async function runIdeaPipeline(
       onScreenTextJson: JSON.stringify(item.onScreenText),
       cameraAndEditing: item.cameraAndEditing,
       soundGuidance: item.soundGuidance,
+      audioPlanJson: JSON.stringify(item.audioPlan),
       endingAndCta: item.endingAndCta,
       platformAdaptationsJson: JSON.stringify(item.platformAdaptations),
       whyItMayWork: item.whyItMayWork,

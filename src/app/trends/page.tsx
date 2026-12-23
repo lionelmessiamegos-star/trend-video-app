@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Flame,
   Link2,
+  Music,
   RefreshCw,
   Search,
   Sparkles,
@@ -73,6 +74,8 @@ export default function TrendsPage() {
   const [linkFeedback, setLinkFeedback] = useState<string | null>(null);
 
   const [ridingId, setRidingId] = useState<string | null>(null);
+  const [sounds, setSounds] = useState<Array<{ name: string; description: string; count: number; lastSeenAt: number; sources: string[] }>>([]);
+  const [soundsNote, setSoundsNote] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const loadTrends = useCallback(async () => {
@@ -94,6 +97,18 @@ export default function TrendsPage() {
   useEffect(() => {
     if (!sessionLoading && user) loadTrends();
   }, [sessionLoading, user, loadTrends]);
+
+  useEffect(() => {
+    if (sessionLoading || !user) return;
+    const params = activeProfile ? `?profileId=${activeProfile.id}` : "";
+    fetch(`/api/trends/sounds${params}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((json) => {
+        setSounds(json.sounds ?? []);
+        setSoundsNote(json.honestNote ?? null);
+      })
+      .catch(() => setSoundsNote("تعذر تحميل الأصوات الرايجة حالياً."));
+  }, [sessionLoading, user, activeProfile]);
 
   useEffect(() => {
     if (!sessionLoading && !sessionError && !user) {
@@ -232,6 +247,36 @@ export default function TrendsPage() {
           </div>
           {linkFeedback && <p className="text-xs text-emerald-600">{linkFeedback}</p>}
         </form>
+
+        {/* Trending sounds from analyzed/collected videos only */}
+        <section className="card p-4 space-y-3">
+          <h2 className="font-bold text-sm flex items-center gap-1.5">
+            <Music className="w-4 h-4 text-[var(--accent)]" />
+            <span>أصوات رايجة</span>
+          </h2>
+          {sounds.length === 0 ? (
+            <p className="text-xs text-[var(--text-muted)]">
+              {soundsNote ?? "لسه مفيش أصوات مرصودة من فيديوهات محللة."}
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {sounds.map((sound, i) => (
+                <div key={i} className="card-muted p-3 text-sm flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-bold"><BidiText>{sound.name}</BidiText></p>
+                    {sound.description && (
+                      <p className="text-xs text-[var(--text-muted)]"><BidiText>{sound.description}</BidiText></p>
+                    )}
+                    <p className="text-xs text-[var(--text-muted)]">{sound.sources.join(" • ")}</p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface-muted)] text-xs font-bold">
+                    {sound.count >= 2 ? `اتكرر ${sound.count} مرات` : "ظهر مرة واحدة"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Filters */}
         <div className="card p-4 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
