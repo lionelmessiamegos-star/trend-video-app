@@ -1,5 +1,8 @@
 name: Unpack source
-on: workflow_dispatch
+on:
+  push:
+    branches: [preview]
+    paths: ['.github/workflows/unpack-source.yml']
 permissions:
   contents: write
 jobs:
@@ -11,6 +14,7 @@ jobs:
           ref: preview
       - name: Unpack source into repo root
         run: |
+          if [ ! -f trend-video-app-source.zip ]; then echo "already unpacked"; exit 0; fi
           python3 -m zipfile -e trend-video-app-source.zip _src
           SRC=$(dirname "$(find _src -maxdepth 3 -name package.json | head -1)")
           echo "Source dir: $SRC"
