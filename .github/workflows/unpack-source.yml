@@ -1,0 +1,24 @@
+name: Unpack source
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: preview
+      - name: Unpack source into repo root
+        run: |
+          python3 -m zipfile -e trend-video-app-source.zip _src
+          SRC=$(dirname "$(find _src -maxdepth 3 -name package.json | head -1)")
+          echo "Source dir: $SRC"
+          cp -a "$SRC"/. .
+          rm -rf _src trend-video-app.zip trend-video-app__1.zip trend-video-app-source.zip
+          printf '{"framework":"nextjs"}' > vercel.json
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m "Unpack source in repo root"
+          git push origin preview
