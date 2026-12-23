@@ -302,6 +302,7 @@ interface VideoAnalysisResult {
 
 function VideoAnalysisPanel({ profileId, profileSnapshot }: { profileId?: string; profileSnapshot?: unknown }) {
   const [file, setFile] = useState<File | null>(null);
+  const [link, setLink] = useState("");
   const [phase, setPhase] = useState<string | null>(null);
   const [pct, setPct] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -354,8 +355,61 @@ function VideoAnalysisPanel({ profileId, profileSnapshot }: { profileId?: string
     }
   }
 
+  async function analyzeLink(e: React.FormEvent) {
+    e.preventDefault();
+    if (!link.trim() || !profileId) return;
+    setError(null);
+    setResult(null);
+    setPhase("بنجيب الفيديو من الرابط وGemini بيشوفه ويسمعه...");
+    try {
+      const res = await fetch("/api/video-analyses/from-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileId, profileSnapshot, url: link.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "تعذر تحليل الفيديو من الرابط");
+      setResult(json.analysis);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
+    } finally {
+      setPhase(null);
+    }
+  }
+
   return (
     <div className="space-y-4">
+      <form onSubmit={analyzeLink} className="card p-5 space-y-4">
+        <div>
+          <label className="block text-sm font-bold mb-1.5" htmlFor="studio-video-link">
+            أو الصق رابط الفيديو (YouTube / Shorts أو رابط مباشر):
+          </label>
+          <input
+            id="studio-video-link"
+            type="url"
+            dir="ltr"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="https://www.youtube.com/watch?v=..."
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-start"
+          />
+          <p className="text-xs text-[var(--text-muted)] mt-1.5">
+            روابط YouTube بتتحلل صوت وصورة على طول. روابط منصات تانية بنحاول نوصل لملف الفيديو منها، ولو المنصة قافلاه هنقولك ترفعه كملف.
+          </p>
+        </div>
+        <button
+          type="submit"
+          disabled={busy || !link.trim()}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-strong)] text-white font-bold text-sm disabled:opacity-60"
+        >
+          {busy && <RefreshCw className="w-4 h-4 animate-spin" />}
+          <span>{phase ?? "حلّل الفيديو من الرابط"}</span>
+        </button>
+        {error && (
+          <div className="p-3.5 rounded-xl bg-red-500/10 text-red-700 dark:text-red-300 text-sm">{error}</div>
+        )}
+      </form>
+
       <form onSubmit={analyze} className="card p-5 space-y-4">
         <div>
           <label className="block text-sm font-bold mb-1.5" htmlFor="studio-video-file">
